@@ -1,8 +1,31 @@
+# Dependencies & Build
 node_modules/
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+*.tsbuildinfo
+
+# Environment files
+.env
 .env*
 !.env.example
+
+# Documentation (local study/notes)
+Doc/
+doc/
+docs/
+
+# Logs & Runtime
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+uploads/
+tmp/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
