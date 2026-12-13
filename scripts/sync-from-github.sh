@@ -12,6 +12,11 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 1
 fi
 
+# Always operate from the repository root so stashing/cleaning untracked
+# subdirectories never deletes the shell's current working directory.
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
 if ! git remote get-url "$REMOTE" >/dev/null 2>&1; then
   echo "Error: Remote '$REMOTE' is not configured." >&2
   exit 1
@@ -34,6 +39,7 @@ if ! git show-ref --verify --quiet "refs/remotes/$REMOTE/$TARGET_BRANCH"; then
 fi
 
 STASHED=0
+STASH_MSG=""
 if [[ -n "$(git status --porcelain)" ]]; then
   STASH_MSG="auto-sync-$(date +%Y%m%d-%H%M%S)"
   echo "Saving local uncommitted changes to stash ($STASH_MSG)..."
@@ -43,7 +49,12 @@ fi
 
 echo "Updating local branch '$CURRENT_BRANCH' from '$REMOTE/$TARGET_BRANCH'..."
 if ! git pull --rebase "$REMOTE" "$TARGET_BRANCH"; then
-  echo "Rebase conflict occurred. Resolve conflicts, then run 'git rebase --continue' (or 'git rebase --abort')." >&2
+  GIT_DIR="$(git rev-parse --git-dir)"
+  if [[ -d "$GIT_DIR/rebase-merge" || -d "$GIT_DIR/rebase-apply" ]]; then
+    echo "Rebase conflict occurred. Resolve conflicts, then run 'git rebase --continue' (or 'git rebase --abort')." >&2
+  else
+    echo "Error: 'git pull --rebase' failed." >&2
+  fi
   if [[ "$STASHED" -eq 1 ]]; then
     echo "Note: Your uncommitted changes are safely stored in stash ($STASH_MSG)." >&2
   fi
