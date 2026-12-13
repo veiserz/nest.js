@@ -1,4 +1,5 @@
 import type { RedisOptions } from "ioredis";
+import { config } from "../config/config.js";
 
 export interface RedisConnectionConfig {
   url?: string;
@@ -6,14 +7,14 @@ export interface RedisConnectionConfig {
 }
 
 export function getRedisConfig(): RedisConnectionConfig {
-  const url = process.env.REDIS_URL;
+  const { url, host, port, password, db, keyPrefix } = config.redis;
 
   const options: RedisOptions = {
-    host: process.env.REDIS_HOST ?? "127.0.0.1",
-    port: Number(process.env.REDIS_PORT ?? "6379"),
-    password: process.env.REDIS_PASSWORD || undefined,
-    db: Number(process.env.REDIS_DB ?? "0"),
-    keyPrefix: process.env.REDIS_KEY_PREFIX ?? "",
+    host,
+    port,
+    password: password || undefined,
+    db,
+    keyPrefix,
     maxRetriesPerRequest: 3,
     enableReadyCheck: true,
     lazyConnect: false,
